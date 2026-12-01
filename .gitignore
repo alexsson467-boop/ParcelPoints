@@ -24,3 +24,11 @@ desktop.ini
 
 # Local backups
 /backups/
+
+# ParcelPoint private and local files
+/config/mail.php
+/test-email.php
+/test-db.php
+/.gitignore-backup
+.env
+.env.*

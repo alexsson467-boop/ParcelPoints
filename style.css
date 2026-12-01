@@ -1,0 +1,764 @@
+
+/* =========================================
+   PARCELPOINT
+   Elegant Minimalist Interface
+========================================= */
+
+
+/* 1. ROOT VARIABLES */
+
+:root {
+    --primary: #17365D;
+    --primary-dark: #102B4C;
+
+    --secondary: #5B8DEF;
+    --secondary-light: #EAF1FA;
+
+    --background: #EAF1FA;
+    --white: #FFFFFF;
+
+    --text: #263445;
+    --muted: #78869A;
+
+    --border: #DCE6F1;
+
+    --shadow: 0 10px 30px rgba(23, 54, 93, 0.06);
+}
+
+
+/* 2. GLOBAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--background);
+    color: var(--text);
+
+    min-height: 100vh;
+    padding: 45px 20px;
+}
+
+
+/* 3. MAIN CONTAINER */
+
+.page-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+
+/* 4. HEADER - PARCELPOINT LOGO */
+
+.header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-bottom: 55px;
+}
+
+.brand-logo {
+    width: 130px;
+    height: 100px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin: 0 auto;
+}
+
+.brand-logo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+
+/* 5. WELCOME SECTION */
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.welcome-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 7px 13px;
+
+    background: var(--secondary-light);
+    color: var(--primary);
+
+    border-radius: 30px;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+
+    margin-bottom: 17px;
+}
+
+.label-dot {
+    width: 7px;
+    height: 7px;
+
+    background: var(--secondary);
+    border-radius: 50%;
+}
+
+.welcome-section h2 {
+    font-size: 30px;
+    font-weight: 600;
+
+    color: var(--primary);
+    letter-spacing: -0.8px;
+}
+
+.welcome-description {
+    font-size: 13px;
+    line-height: 1.8;
+
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+
+/* 6. ROLE GRID */
+
+.role-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+
+/* 7. ALL ROLE CARDS */
+
+.role-card {
+    width: 100%;
+
+    height: 240px;
+    min-height: 240px;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 25px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    text-align: left;
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.role-card:hover {
+    transform: translateY(-3px);
+
+    border-color: #A9C5EE;
+    box-shadow: var(--shadow);
+}
+
+.role-card:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 4px;
+}
+
+
+/* 8. ROLE CARD TOP */
+
+.role-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 24px;
+}
+
+.role-number {
+    font-size: 12px;
+    font-weight: 500;
+
+    color: #A6B3C4;
+}
+
+
+/* 9. ROLE ICON */
+
+.role-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    background: var(--secondary-light);
+    color: var(--primary);
+
+    transition: all 0.25s ease;
+}
+
+.role-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.role-card:hover .role-icon {
+    background: var(--primary);
+    color: var(--white);
+}
+
+
+/* 10. ROLE DETAILS */
+
+.role-details h3 {
+    font-size: 17px;
+    font-weight: 600;
+
+    color: var(--primary);
+    margin-bottom: 7px;
+}
+
+.role-details p {
+    max-width: 350px;
+
+    font-size: 11px;
+    line-height: 1.9;
+
+    color: var(--muted);
+}
+
+
+/* 11. ROLE ACTION */
+
+.role-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: auto;
+    padding-top: 22px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    color: var(--primary);
+}
+
+
+/* 12. SHARED ARROW ICON */
+
+.action-icon {
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--secondary-light);
+    color: var(--primary);
+
+    border-radius: 50%;
+
+    transition: all 0.25s ease;
+}
+
+.action-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+/* Arrow Hover Effect */
+
+.role-card:hover .action-icon {
+    background: var(--primary);
+    color: var(--white);
+
+    transform: translateX(3px);
+}
+
+
+/* 13. ADMINISTRATOR CARD */
+
+.admin-card {
+    grid-column: 1 / -1;
+
+    /* Same size as Student and Staff */
+    width: 100%;
+    height: 240px;
+    min-height: 240px;
+
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 25px;
+    gap: 20px;
+}
+
+
+/* Admin Content */
+
+.admin-card-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.admin-card .role-details h3 {
+    margin-bottom: 7px;
+}
+
+
+/* Admin Action - Same Arrow Design */
+
+.admin-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    min-width: 165px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border-radius: 0;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+
+/* 14. FOOTER */
+
+.footer {
+    margin-top: 45px;
+}
+
+.footer-line {
+    width: 100%;
+    height: 1px;
+
+    background: var(--border);
+    margin-bottom: 20px;
+}
+
+.footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+}
+
+.footer-content p {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.footer-security {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.footer-security svg {
+    width: 15px;
+    height: 15px;
+
+    color: var(--secondary);
+}
+
+
+/* 15. TABLET & MOBILE */
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 30px 16px;
+    }
+
+    .header {
+        margin-bottom: 40px;
+    }
+
+    .brand-logo {
+        width: 115px;
+        height: 90px;
+    }
+
+    .welcome-section {
+        margin-bottom: 30px;
+    }
+
+    .welcome-section h2 {
+        font-size: 24px;
+    }
+
+    .role-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    /* All Cards Same Height */
+
+    .role-card,
+    .admin-card {
+        width: 100%;
+        height: 215px;
+        min-height: 215px;
+    }
+
+    /* Admin Layout */
+
+    .admin-card {
+        grid-column: auto;
+
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .admin-card-content {
+        align-items: center;
+        gap: 12px;
+    }
+
+    .admin-action {
+        min-width: 0;
+        gap: 8px;
+        font-size: 10px;
+    }
+
+    .footer {
+        margin-top: 35px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+
+/* 16. SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+    .welcome-section h2 {
+        font-size: 21px;
+    }
+
+    .role-card {
+        padding: 20px;
+    }
+
+    .brand-logo {
+        width: 105px;
+        height: 85px;
+    }
+
+    .admin-card {
+        padding: 16px;
+        gap: 8px;
+    }
+
+    .admin-card-content {
+        gap: 9px;
+    }
+
+    .admin-card .role-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .admin-card .role-details h3 {
+        font-size: 14px;
+    }
+
+    .admin-card .role-details p {
+        font-size: 9px;
+    }
+
+    .admin-action {
+        font-size: 9px;
+    }
+
+    .action-icon {
+        width: 28px;
+        height: 28px;
+    }
+}
+ 
+
+/* =========================================
+   ROLE CARDS - CONSISTENT SIZE
+========================================= */
+
+/* Three equal columns */
+
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+/* All cards have identical dimensions */
+
+.role-card {
+    width: 100%;
+    height: 250px;
+    min-height: 250px;
+
+    padding: 22px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+/* Remove full-width Administrator layout */
+
+.admin-card {
+    grid-column: auto;
+
+    height: 250px;
+    min-height: 250px;
+
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    gap: 0;
+}
+
+/* Administrator content */
+
+.admin-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* Consistent role details */
+
+.role-details h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.role-details p {
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* Consistent action position */
+
+.role-action,
+.admin-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    margin-top: auto;
+    padding-top: 15px;
+
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* Same arrow size for all roles */
+
+.action-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 850px) {
+    .role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .role-card,
+    .admin-card {
+        height: 240px;
+        min-height: 240px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+    .role-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .role-card,
+    .admin-card {
+        height: 230px;
+        min-height: 230px;
+    }
+}
+
+
+/* =========================================
+   FINAL ROLE CARD REFINEMENT
+========================================= */
+
+/* Remove all arrow icons */
+
+.action-icon {
+    display: none !important;
+}
+
+/* Keep all action labels aligned */
+
+.role-action,
+.admin-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    margin-top: auto;
+    padding-top: 15px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* Consistent card dimensions */
+
+.role-card,
+.admin-card {
+    height: 250px;
+    min-height: 250px;
+}
+
+/* Remove unnecessary admin button background */
+
+.admin-action {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Consistent hover effect */
+
+.role-card:hover {
+    transform: translateY(-3px);
+    border-color: #A9C5EE;
+    box-shadow: var(--shadow);
+}
+.forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.forgot-password a {
+    color: #315f91;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.forgot-password a:hover {
+    color: #17365D;
+    text-decoration: underline;
+}
+.forgot-link {
+    display: inline-block;
+    color: #416B9B;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.forgot-link:hover {
+    color: #17365D;
+    text-decoration: underline;
+}
+/* FORCE FIX - FORGOT PASSWORD LINK */
+
+.forgot-password {
+    display: flex !important;
+    justify-content: flex-end !important;
+    margin: -3px 0 20px !important;
+}
+
+.forgot-password a,
+.forgot-password a:link,
+.forgot-password a:visited,
+.forgot-password .forgot-link {
+    color: #416B9B !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    border: none !important;
+}
+
+.forgot-password a:hover,
+.forgot-password .forgot-link:hover {
+    color: #17365D !important;
+    text-decoration: none !important;
+}

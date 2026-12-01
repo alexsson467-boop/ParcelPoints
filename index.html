@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ParcelPoint | Welcome</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div class="brand-logo">
+                <img src="images/parcelpoint-logo.png"
+                     alt="ParcelPoint Campus Parcel Service">
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div class="welcome-label">
+                <span class="label-dot"></span>
+                CAMPUS PARCEL SERVICES
+            </div>
+
+            <h2>Welcome to ParcelPoint</h2>
+
+            <p class="welcome-description">
+                Your parcel management portal.
+                Select your role to continue.
+            </p>
+
+        </section>
+
+
+        <!-- ROLE SELECTION -->
+        <section class="role-section">
+
+            <div class="role-grid">
+
+
+                <!-- STUDENT CARD -->
+                <button class="role-card" type="button"
+                    onclick="selectRole('student')">
+
+                    <div class="role-card-top">
+
+                        <div class="role-icon student-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="m2 10 10-5 10 5-10 5-10-5Z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                <path d="M22 10v6"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span class="role-number">01</span>
+
+                    </div>
+
+
+                    <div class="role-details">
+
+                        <h3>Student</h3>
+
+                        <p>
+                            Track your parcels, check delivery status
+                            and view your collection history.
+                        </p>
+
+                    </div>
+
+
+                    <div class="role-action">
+
+                        <span>Continue as Student</span>
+
+                        <span class="action-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="M5 12h14"/>
+                                <path d="m13 6 6 6-6 6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                </button>
+
+
+                <!-- PARCEL STAFF CARD -->
+                <button class="role-card" type="button"
+                    onclick="selectRole('staff')">
+
+                    <div class="role-card-top">
+
+                        <div class="role-icon staff-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="m12 2 9 5-9 5-9-5 9-5Z"/>
+                                <path d="m3 7 9 5 9-5"/>
+                                <path d="M3 7v10l9 5 9-5V7"/>
+                                <path d="M12 12v10"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span class="role-number">02</span>
+
+                    </div>
+
+
+                    <div class="role-details">
+
+                        <h3>Parcel Staff</h3>
+
+                        <p>
+                            Register incoming parcels, manage storage
+                            locations and record collections.
+                        </p>
+
+                    </div>
+
+
+                    <div class="role-action">
+
+                        <span>Continue as Staff</span>
+
+                        <span class="action-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="M5 12h14"/>
+                                <path d="m13 6 6 6-6 6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                </button>
+
+
+                <!-- ADMINISTRATOR CARD -->
+                <button class="role-card admin-card" type="button"
+                    onclick="selectRole('admin')">
+
+                    <div class="admin-card-content">
+
+                        <div class="role-icon admin-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                                <path d="m9 12 2 2 4-4"/>
+
+                            </svg>
+
+                        </div>
+
+
+                        <div class="role-details">
+
+                            <h3>Administrator</h3>
+
+                            <p>
+                                Manage user accounts, storage locations
+                                and system records.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ADMIN ACTION -->
+                    <div class="admin-action">
+
+                        <span>Continue as Admin</span>
+
+                        <span class="action-icon">
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="M5 12h14"/>
+                                <path d="m13 6 6 6-6 6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                </button>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <div class="footer-line"></div>
+
+            <div class="footer-content">
+
+                <p>
+                    © 2026 ParcelPoint. All rights reserved.
+                </p>
+
+                <div class="footer-security">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+
+                    </svg>
+
+                    <span>Secure Access Portal</span>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ROLE NAVIGATION -->
+    <script>
+
+        function selectRole(role) {
+
+            if (role === "student") {
+
+                window.location.href = "auth/student-login.php";
+
+            }
+
+            else if (role === "staff") {
+
+                alert("Parcel Staff login page is not available yet.");
+
+            }
+
+            else if (role === "admin") {
+
+                alert("Administrator login page is not available yet.");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
