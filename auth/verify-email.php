@@ -22,14 +22,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (!preg_match('/^[0-9]{6}$/', $enteredOTP)) {
         $errorMessage = 'Please enter a valid 6-digit code.';
     }
-    elseif (password_verify($enteredOTP, $_SESSION['reset_otp'])) {
+   elseif (password_verify($enteredOTP, $_SESSION['reset_otp'])) {
 
-        $_SESSION['reset_otp_verified'] = true;
+    // Mark OTP as successfully verified
+    $_SESSION['reset_otp_verified'] = true;
 
-        header('Location: reset-password.php');
-        exit;
+    // Pass the verified email to the reset password page
+    $_SESSION['reset_request_email'] = $_SESSION['reset_email'];
 
-    }
+    // Allow 10 minutes to reset the password
+    $_SESSION['reset_request_expires'] = time() + 600;
+
+    header('Location: reset-password.php');
+    exit;
+
+}
     else {
         $errorMessage = 'Incorrect verification code. Please try again.';
     }

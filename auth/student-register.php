@@ -1,7 +1,126 @@
-
 <?php
 // ParcelPoint - Student Registration
+session_start();
 require_once __DIR__ . '/../database/db.php';
+
+// This registration flow creates student accounts only.
+// Email OTP remains part of the separate password recovery flow.
+if (empty($_SESSION['registration_csrf'])) {
+    $_SESSION['registration_csrf'] = bin2hex(random_bytes(32));
+}
+
+function registrationResponse($success, $message, $status = 200, $field = null) {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => $success, 'message' => $message, 'field' => $field]);
+    exit;
+}
+
+function registrationInput($key) {
+    return is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['registration_csrf'], registrationInput('csrf'))) {
+        registrationResponse(false, 'Please refresh the page and try again.', 403);
+    }
+
+    $fullName = trim(registrationInput('fullName'));
+    $email = trim(registrationInput('email'));
+    $phone = preg_replace('/[\s-]+/', '', trim(registrationInput('phone')));
+    $collegeId = filter_var(registrationInput('college'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $password = registrationInput('password');
+    $confirmPassword = registrationInput('confirmPassword');
+
+    // Server-side validation: never rely only on JavaScript.
+    if (!preg_match('/^.{2,100}$/u', $fullName)) {
+        registrationResponse(false, 'Enter a full name of 2 to 100 characters.', 422, 'fullName');
+    }
+    if (strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        registrationResponse(false, 'Please enter a valid email address.', 422, 'email');
+    }
+    if (!preg_match('/^\+?[0-9]{8,19}$/D', $phone) || strlen($phone) > 20) {
+        registrationResponse(false, 'Please enter a valid phone number.', 422, 'phone');
+    }
+    if ($collegeId === false) {
+        registrationResponse(false, 'Please select your residential college.', 422, 'college');
+    }
+    if (strlen($password) < 8 || strlen($password) > 72 || strpos($password, "\0") !== false ||
+        !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) ||
+        !preg_match('/[0-9]/', $password) || !preg_match('/[^A-Za-z0-9]/', $password)) {
+        registrationResponse(false, 'Use 8 to 72 bytes with uppercase, lowercase, a number and a special character.', 422, 'password');
+    }
+    if ($password !== $confirmPassword) {
+        registrationResponse(false, 'Passwords do not match.', 422, 'confirmPassword');
+    }
+
+    try {
+        // Read the Student role from the database; never trust a browser-supplied role.
+        $roleStmt = $conn->prepare("SELECT Role_ID FROM `roles` WHERE LOWER(TRIM(Role_name)) = :role LIMIT 2");
+        $roleStmt->execute(['role' => 'student']);
+        $roles = $roleStmt->fetchAll(PDO::FETCH_COLUMN);
+        if (count($roles) !== 1) {
+            registrationResponse(false, 'Student role configuration is missing or ambiguous. Contact the administrator.', 500);
+        }
+
+        $collegeStmt = $conn->prepare("SELECT College_ID FROM `college` WHERE College_ID = :id");
+        $collegeStmt->execute(['id' => $collegeId]);
+        if ($collegeStmt->fetchColumn() === false) {
+            registrationResponse(false, 'The selected college does not exist.', 422, 'college');
+        }
+
+        // Reject an existing email or phone number before inserting.
+        $duplicateStmt = $conn->prepare("SELECT User_email, User_no_phone FROM `user`
+            WHERE User_email = :email OR REPLACE(REPLACE(User_no_phone, ' ', ''), '-', '') = :phone");
+        $duplicateStmt->execute(['email' => $email, 'phone' => $phone]);
+        $existing = $duplicateStmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($existing) {
+            registrationResponse(false, 'An account with this email or phone number already exists. Please sign in or use Forgot Password.', 409);
+        }
+
+        // Store a bcrypt hash, never the original password.
+        $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+
+        // INSERT creates a new User_ID automatically and links the student to a college.
+        $insert = $conn->prepare("INSERT INTO `user`
+            (User_full_name, User_email, User_no_phone, User_password_hash,
+             User_account_status, User_account_create_time, User_role_ID, User_college_ID)
+            VALUES (:full_name, :email, :phone, :password_hash, :status, NOW(), :role_id, :college_id)");
+        $insert->execute([
+            'full_name' => $fullName,
+            'email' => $email,
+            'phone' => $phone,
+            'password_hash' => $passwordHash,
+            'status' => 'Active',
+            'role_id' => $roles[0],
+            'college_id' => $collegeId
+        ]);
+        if ($insert->rowCount() !== 1) {
+            registrationResponse(false, 'Account creation was not completed. Please try again.', 500);
+        }
+        // Only show success after the INSERT succeeds. The popup leads to Student Sign In.
+        registrationResponse(true, 'Your student account has been created successfully. You can now sign in.', 201);
+    } catch (PDOException $e) {
+        error_log('ParcelPoint registration failed: ' . $e->getMessage());
+        if ((string) $e->getCode() === '23000') {
+            registrationResponse(false, 'Account creation conflicts with an existing record or database rule.', 409);
+        }
+        registrationResponse(false, 'Unable to create your account. Please check the database configuration.', 500);
+    }
+}
+
+// Populate the dropdown using the actual college records, not hardcoded IDs.
+$colleges = [];
+$collegeLoadError = '';
+try {
+    $colleges = $conn->query("SELECT College_ID, College_name FROM `college` ORDER BY College_name")->fetchAll(PDO::FETCH_ASSOC);
+    if (!$colleges) {
+        $collegeLoadError = 'No colleges are available. Please contact the administrator.';
+    }
+} catch (PDOException $e) {
+    error_log('ParcelPoint college lookup failed: ' . $e->getMessage());
+    $collegeLoadError = 'Unable to load colleges. Please check the database configuration.';
+}
 ?>
 
 <!DOCTYPE html>
@@ -133,7 +252,8 @@ body {
     margin-bottom: 8px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
     width: 100%;
     height: 44px;
     padding: 0 13px;
@@ -146,7 +266,8 @@ body {
     transition: border-color .2s, box-shadow .2s;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
     border-color: #5279A8;
     box-shadow: 0 0 0 3px rgba(82,121,168,.10);
 }
@@ -155,13 +276,15 @@ body {
     color: #AAB4C1;
 }
 
-.form-group input.invalid {
+.form-group input.invalid,
+.form-group select.invalid {
     border: 1px solid #D94A4A;
     background: #FFF9F9;
     box-shadow: 0 0 0 3px rgba(217,74,74,.07);
 }
 
-.form-group input.valid {
+.form-group input.valid,
+.form-group select.valid {
     border: 1px solid #39966A;
 }
 
@@ -382,11 +505,12 @@ body {
                 <p>Register your account to access ParcelPoint services.</p>
             </div>
 
-            <form id="registerForm" novalidate>
+            <form id="registerForm" method="post" action="student-register.php" novalidate>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['registration_csrf'], ENT_QUOTES, 'UTF-8') ?>">
 
                 <div class="form-group">
                     <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName"
+                    <input type="text" id="fullName" name="fullName" maxlength="100"
                         placeholder="Enter your full name"
                         autocomplete="name">
                     <div class="error-message" id="fullNameError"></div>
@@ -394,7 +518,7 @@ body {
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email"
+                    <input type="email" id="email" name="email" maxlength="100"
                         placeholder="example@gmail.com"
                         autocomplete="email">
                     <div class="error-message" id="emailError"></div>
@@ -402,17 +526,31 @@ body {
 
                 <div class="form-group">
                     <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone"
+                    <input type="tel" id="phone" name="phone" maxlength="25"
                         placeholder="Enter your phone number"
                         autocomplete="tel">
                     <div class="error-message" id="phoneError"></div>
                 </div>
 
                 <div class="form-group">
+                    <label for="college">Residential College</label>
+                    <select id="college" name="college" required>
+                        <option value="">Select your residential college</option>
+                        <?php foreach ($colleges as $college): ?>
+                            <option value="<?= (int) $college['College_ID'] ?>"><?= htmlspecialchars($college['College_name'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="error-message" id="collegeError"></div>
+                    <?php if ($collegeLoadError): ?>
+                        <div class="error-message visible"><?= htmlspecialchars($collegeLoadError, ENT_QUOTES, 'UTF-8') ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="form-group">
                     <label for="password">Password</label>
 
                     <div class="password-wrapper">
-                        <input type="password" id="password"
+                        <input type="password" id="password" name="password" maxlength="72"
                             placeholder="Create a strong password"
                             autocomplete="new-password">
 
@@ -440,7 +578,7 @@ body {
                     <label for="confirmPassword">Confirm Password</label>
 
                     <div class="password-wrapper">
-                        <input type="password" id="confirmPassword"
+                        <input type="password" id="confirmPassword" name="confirmPassword" maxlength="72"
                             placeholder="Re-enter your password"
                             autocomplete="new-password">
 
@@ -451,7 +589,7 @@ body {
                     <div class="error-message" id="confirmPasswordError"></div>
                 </div>
 
-                <button type="submit" class="register-button">
+                <button type="submit" class="register-button" <?= $collegeLoadError ? 'disabled' : '' ?>>
                     Create Account
                 </button>
 
@@ -618,9 +756,9 @@ function validatePhone() {
         return false;
     }
 
-    const phonePattern = /^\+?[0-9\s-]{8,20}$/;
+    const phonePattern = /^\+?[0-9]{8,19}$/;
 
-    if (!phonePattern.test(value)) {
+    if (!phonePattern.test(value.replace(/[\s-]+/g, ""))) {
         showError(phone, "Please enter a valid phone number.");
         return false;
     }
@@ -649,6 +787,19 @@ function validateName() {
     return true;
 }
 
+// Residential college validation
+function validateCollege() {
+    const college = document.getElementById("college");
+    if (!college.value) {
+        showError(college, "Please select your residential college.");
+        return false;
+    }
+    markValid(college);
+    return true;
+}
+
+document.getElementById("college").addEventListener("change", validateCollege);
+
 // Password validation
 
 function validatePassword() {
@@ -659,9 +810,9 @@ function validatePassword() {
         return false;
     }
 
-    if (!isStrongPassword(password)) {
+    if (!isStrongPassword(password) || new TextEncoder().encode(password).length > 72) {
         showError(passwordInput,
-            "Use at least 8 characters, uppercase, lowercase, a number and a special character.");
+            "Use at least 8 characters (maximum 72 bytes), uppercase, lowercase, a number and a special character.");
         return false;
     }
 
@@ -707,7 +858,12 @@ function showPopup(title, message, icon = "!") {
     popupOverlay.classList.add("active");
 }
 
+let registrationComplete = false;
 function closePopup() {
+    if (registrationComplete) {
+        window.location.href = "student-login.php";
+        return;
+    }
     popupOverlay.classList.remove("active");
 }
 
@@ -717,7 +873,7 @@ document.getElementById("popupButton")
 // Form submission
 
 document.getElementById("registerForm")
-.addEventListener("submit", event => {
+.addEventListener("submit", async event => {
 
     event.preventDefault();
 
@@ -725,6 +881,7 @@ document.getElementById("registerForm")
         validateName(),
         validateEmail(),
         validatePhone(),
+        validateCollege(),
         validatePassword(),
         validateConfirmPassword()
     ];
@@ -746,11 +903,39 @@ document.getElementById("registerForm")
         return;
     }
 
-    showPopup(
-        "Details Verified",
-        "All fields passed the initial checks. Email verification and account creation will be connected in the next step.",
-        "✓"
-    );
+    const form = event.currentTarget;
+    const button = form.querySelector(".register-button");
+    if (button.disabled || registrationComplete) return;
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+
+    try {
+        // Send the validated form to PHP, which inserts the account into MySQL.
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            credentials: "same-origin"
+        });
+        const result = await response.json();
+
+        if (response.ok && result.success === true) {
+            registrationComplete = true;
+            form.reset();
+            document.getElementById("popupButton").textContent = "Go to Sign In";
+            showPopup("Account Created Successfully", result.message, "✓");
+        } else {
+            const field = result.field && document.getElementById(result.field);
+            if (field) showError(field, result.message);
+            showPopup("Registration Unsuccessful", result.message || "Please try again.");
+        }
+    } catch (error) {
+        showPopup("Registration Unsuccessful", "Unable to confirm account creation. Please check XAMPP and try signing in or registering again.");
+    } finally {
+        if (!registrationComplete) {
+            button.disabled = false;
+            button.textContent = "Create Account";
+        }
+    }
 });
 
 </script>

@@ -1,65 +1,92 @@
-
 <?php
 session_start();
 
-// Ensure the user has successfully verified the OTP
+// Require a fresh OTP verification for the email in this recovery request.
+$email = filter_var($_SESSION['reset_request_email'] ?? '', FILTER_VALIDATE_EMAIL);
 if (
-    !isset($_SESSION['reset_otp_verified']) ||
-    $_SESSION['reset_otp_verified'] !== true
+    ($_SESSION['reset_otp_verified'] ?? false) !== true ||
+    !$email ||
+    time() >= (int) ($_SESSION['reset_request_expires'] ?? 0)
 ) {
-    header("Location: forgot-password.php");
-    exit();
+    unset($_SESSION['reset_otp_verified'], $_SESSION['reset_request_email'],
+        $_SESSION['reset_request_expires'], $_SESSION['reset_csrf']);
+    header('Location: forgot-password.php');
+    exit;
 }
 
-$error = "";
+require_once __DIR__ . '/../database/db.php';
+
+$error = '';
 $success = false;
+if (empty($_SESSION['reset_csrf'])) {
+    $_SESSION['reset_csrf'] = bin2hex(random_bytes(32));
+}
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $newPassword = $_POST['new_password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
+    $csrf = $_POST['reset_csrf'] ?? '';
 
-    // Check empty fields
-    if (empty($newPassword) || empty($confirmPassword)) {
-        $error = "Please fill in both password fields.";
-    }
+    if (!is_string($csrf) || !hash_equals($_SESSION['reset_csrf'], $csrf)) {
+        $error = 'Invalid request. Please refresh the page and try again.';
+    } elseif (!is_string($newPassword) || !is_string($confirmPassword) ||
+        $newPassword === '' || $confirmPassword === '') {
+        $error = 'Please fill in both password fields.';
+    } elseif (strlen($newPassword) < 8) {
+        $error = 'Password must contain at least 8 characters.';
+    } elseif (strlen($newPassword) > 72 || strpos($newPassword, "\0") !== false) {
+        $error = 'Password must not exceed 72 bytes or contain null characters.';
+    } elseif (!preg_match('/[A-Z]/', $newPassword)) {
+        $error = 'Password must contain at least one uppercase letter.';
+    } elseif (!preg_match('/[a-z]/', $newPassword)) {
+        $error = 'Password must contain at least one lowercase letter.';
+    } elseif (!preg_match('/[0-9]/', $newPassword)) {
+        $error = 'Password must contain at least one number.';
+    } elseif (!preg_match('/[^A-Za-z0-9]/', $newPassword)) {
+        $error = 'Password must contain at least one special character.';
+    } elseif ($newPassword !== $confirmPassword) {
+        $error = 'Passwords do not match. Please try again.';
+    } else {
+        try {
+            // Identify the verified active account, not an email from the form.
+            $find = $conn->prepare("SELECT User_ID FROM `user`
+                WHERE User_email = :email AND User_account_status = 'Active'
+                LIMIT 2");
+            $find->execute(['email' => $email]);
+            $accounts = $find->fetchAll(PDO::FETCH_ASSOC);
 
-    // Check minimum 8 characters
-    elseif (strlen($newPassword) < 8) {
-        $error = "Password must contain at least 8 characters.";
-    }
+            if (count($accounts) !== 1) {
+                $error = 'Unable to reset this account. Please request a new verification code.';
+            } else {
+                // Save a bcrypt hash, never the original password.
+                $hash = password_hash($newPassword, PASSWORD_BCRYPT);
+                $update = $conn->prepare("UPDATE `user`
+                    SET User_password_hash = :hash
+                    WHERE User_ID = :id AND User_email = :email
+                    AND User_account_status = 'Active'");
+                $update->execute([
+                    'hash' => $hash,
+                    'id' => $accounts[0]['User_ID'],
+                    'email' => $email
+                ]);
 
-    // Check uppercase letter
-    elseif (!preg_match('/[A-Z]/', $newPassword)) {
-        $error = "Password must contain at least one uppercase letter.";
-    }
-
-    // Check lowercase letter
-    elseif (!preg_match('/[a-z]/', $newPassword)) {
-        $error = "Password must contain at least one lowercase letter.";
-    }
-
-    // Check number
-    elseif (!preg_match('/[0-9]/', $newPassword)) {
-        $error = "Password must contain at least one number.";
-    }
-
-    // Check special character
-    elseif (!preg_match('/[^A-Za-z0-9]/', $newPassword)) {
-        $error = "Password must contain at least one special character.";
-    }
-
-    // Check password confirmation
-    elseif ($newPassword !== $confirmPassword) {
-        $error = "Passwords do not match. Please try again.";
-    }
-
-    else {
-        // Temporarily store hashed password until database integration
-        $_SESSION['pending_new_password_hash'] =
-            password_hash($newPassword, PASSWORD_DEFAULT);
-
-        $success = true;
+                if ($update->rowCount() !== 1) {
+                    $error = 'Password could not be updated. Please try again.';
+                } else {
+                    // Consume the recovery session so it cannot be reused.
+                    unset($_SESSION['reset_otp'], $_SESSION['reset_email'],
+                        $_SESSION['reset_otp_expiry'], $_SESSION['reset_otp_verified'],
+                        $_SESSION['reset_request_email'], $_SESSION['reset_request_expires'],
+                        $_SESSION['reset_csrf'], $_SESSION['pending_new_password_hash'],
+                        $_SESSION['reset_otp_attempts']);
+                    session_regenerate_id(true);
+                    $success = true;
+                }
+            }
+        } catch (PDOException $e) {
+            error_log('ParcelPoint password reset failed: ' . $e->getMessage());
+            $error = 'Unable to update your password. Please try again later.';
+        }
     }
 }
 ?>
@@ -335,13 +362,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php if ($success): ?>
 
         <div class="success-message">
-            Your new password has passed validation.
-            The database password update is pending database integration.
+            Your password has been successfully reset.
+            You can now log in using your new password.
         </div>
 
     <?php else: ?>
 
         <form method="POST" action="">
+            <input type="hidden" name="reset_csrf" value="<?php echo htmlspecialchars($_SESSION['reset_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="form-group">
                 <label for="new_password">New Password</label>

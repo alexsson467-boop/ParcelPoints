@@ -1,6 +1,50 @@
-
 <?php
 // ParcelPoint - Student Login
+session_start();
+require_once __DIR__ . '/../database/db.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $identity = trim((string) ($_POST['identity'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+
+    if ($identity === '' || $password === '') {
+        $error = 'Please enter your email or phone number and password.';
+    } else {
+        try {
+            // Find the account, role and residential college using bound parameters.
+            $stmt = $conn->prepare("SELECT u.*, r.Role_name, c.College_name
+                FROM `user` u
+                INNER JOIN `roles` r ON u.User_role_ID = r.Role_ID
+                LEFT JOIN `college` c ON u.User_college_ID = c.College_ID
+                WHERE u.User_email = :email OR u.User_no_phone = :phone");
+            $stmt->execute(['email' => $identity, 'phone' => $identity]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($user &&
+                password_verify($password, $user['User_password_hash']) &&
+                strtolower(trim($user['Role_name'])) === 'student' &&
+                strtolower(trim($user['User_account_status'])) === 'active') {
+                // Start a fresh authenticated session before redirecting.
+                session_regenerate_id(true);
+                $_SESSION = [];
+                $_SESSION['user_id'] = $user['User_ID'];
+                $_SESSION['user_full_name'] = $user['User_full_name'];
+                $_SESSION['user_email'] = $user['User_email'];
+                $_SESSION['role'] = $user['Role_name'];
+                $_SESSION['college_id'] = $user['User_college_ID'];
+                $_SESSION['college_name'] = $user['College_name'];
+                header('Location: ../student-dashboard.php');
+                exit;
+            }
+            $error = 'Invalid login credentials or account access.';
+        } catch (PDOException $e) {
+            error_log('ParcelPoint login query failed: ' . $e->getMessage());
+            $error = 'Unable to process login. Please check the database configuration.';
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -400,7 +444,13 @@
 
                 </div>
 
-                <form action="#" method="POST">
+                <?php if ($error !== ''): ?>
+                    <p role="alert" style="color: #B42318; font-size: 12px; margin-bottom: 15px;">
+                        <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+                <?php endif; ?>
+
+                <form action="student-login.php" method="POST">
 
                     <div class="form-group">
                         <label for="identity">
